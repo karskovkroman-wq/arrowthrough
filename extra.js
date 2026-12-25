@@ -102,6 +102,20 @@ run.onclick=()=>{
   run.textContent='Close speed test';
 };
 
+// Ban check: the edge function answers 403 to banned visitors
+let banned=false;
+async function check(){
+  if(banned||document.hidden)return;
+  try{
+    if((await fetch('/api/ping',{cache:'no-store'})).status!==403)return;
+    banned=true;
+    document.body.textContent='';document.body.style.background='var(--card)';
+    const box=el('dialog','','You are banned from this site.',document.body);
+    box.oncancel=e=>e.preventDefault();box.onkeydown=e=>{if(e.key==='Escape')e.preventDefault()};box.showModal();
+  }catch(e){}
+}
+setInterval(check,30000);document.addEventListener('visibilitychange',check);
+
 // Admin: click the logo
 const dlg=el('dialog','','',document.body),logo=document.querySelector('.logo');
 let key='';
