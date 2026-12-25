@@ -199,12 +199,12 @@ dialog{width:min(94vw,600px);max-height:85vh;background:var(--card);color:var(--
 <script>
 (()=>{
 const el=(tag,cls,text,to)=>{const e=document.createElement(tag);e.className=cls||'';e.textContent=text||'';if(to)to.append(e);return e};
-const main=document.querySelector('main'),names=['Links','Today','News'];
+const main=document.querySelector('main'),names=['Links','Today','News','Time'];
 const today=el('section','page','',document.body),news=el('section','page','',document.body),dlg=el('dialog','','',document.body);
-const nav=el('nav','tabs','',document.body);
+const nav=el('nav','tabs','',document.body),time=el('section','page','',document.body);time.id='time';
 let at=0,loaded=0,data,busy=false;
-const show=n=>{at=Math.max(0,Math.min(2,n));main.classList.toggle('away',at>0);today.classList.toggle('on',at===1);news.classList.toggle('on',at===2);
-  [...nav.children].forEach((b,i)=>b.setAttribute('aria-current',i===at));if(at&&Date.now()-loaded>3e5)load()};
+const show=n=>{at=Math.max(0,Math.min(3,n));main.classList.toggle('away',at>0);today.classList.toggle('on',at===1);news.classList.toggle('on',at===2);time.classList.toggle('on',at===3);
+  [...nav.children].forEach((b,i)=>b.setAttribute('aria-current',i===at));if((at===1||at===2)&&Date.now()-loaded>3e5)load()};
 names.forEach((t,i)=>{const b=el('button','chip',t,nav);b.onclick=()=>show(i)});show(0);
 let sx,sy;
 addEventListener('touchstart',e=>{sx=e.target.closest('input,dialog')?null:e.touches[0].clientX;sy=e.touches[0].clientY},{passive:true});
@@ -225,7 +225,7 @@ function draw(){
     const g=data.epic?.[key]||[];if(!g.length)el('p','chip',data.epic?'Nothing listed right now':'Couldn’t load Epic games',today);
     g.forEach(x=>{const [t]=card(today,x.title,[''],x.image,x.link);t.dataset.end=Date.parse(x.until);t.dataset.label=label});
   }
-  el('h2','','App status',today);
+  window.xToday?.(today);el('h2','','App status',today);
   Object.entries(data.status).forEach(([k,v])=>el('p','chip',k+': '+({ok:'✓ Working',bad:'⚠ Having problems',unknown:'? Couldn’t check'})[v],today));
   const dd=el('a','chip','Check other apps on Downdetector',today);dd.href='https://downdetector.com';dd.target='_blank';dd.rel='noopener';dd.style.cssText='display:block;margin-top:10px';
   const all=data.news||[],fresh=all.filter(s=>Date.now()-s.time<864e5);
@@ -243,9 +243,10 @@ function tick(){document.querySelectorAll('[data-end]').forEach(e=>{const s=Math
 async function load(){if(busy)return;busy=true;
   if(!data)for(const p of [today,news]){p.textContent='';el('p','chip','Loading…',p)}
   try{const r=await fetch('/api/feed');if(!r.ok)throw 0;data=await r.json();loaded=Date.now();draw()}
-  catch(e){if(!data)for(const p of [today,news]){p.textContent='';const b=el('button','chip','Couldn’t load. Tap to retry',p);b.onclick=load}}
+  catch(e){if(!data)for(const p of [today,news]){p.textContent='';const b=el('button','chip','Couldn’t load. Tap to retry',p);b.onclick=load}window.xToday?.(today)}
   busy=false}
 setInterval(tick,1000);
 })();
 </script>
+<script src="/extra.js"></script>
 </body></html>
